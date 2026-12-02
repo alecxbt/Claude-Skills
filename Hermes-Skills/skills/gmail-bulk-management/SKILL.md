@@ -111,6 +111,8 @@ service.users().settings().filters().list(userId="me").execute()
 
 ## Pitfalls
 
+- **Filter `action` validation**: Gmail API rejects filter creation with HTTP 400 (`Filter doesn't have any actions`) if the `action` dictionary has no action specified (or only `neverSpam: True` without labels/archive flags). Ensure at least one explicit action property like `addLabelIds: ["IMPORTANT"]` or `removeLabelIds: ["SPAM"]` is provided.
+- **Whitelist / Exemption Rules**: When creating bulk trash or auto-archive rules, always check and maintain explicit exemption filters or query exclusions (`-from:brand.com`) for critical senders the user wants preserved (e.g. specific retail brands or direct personal senders).
 - **Missing `gmail.settings.basic` scope**: Filter creation silently fails with HTTP 403 "Insufficient Permission". Must revoke and re-authorize with the upgraded scope. See references/gmail-bulk-operations.md.
 - **Invalid label colors**: Gmail rejects arbitrary hex values. Use only colors from the official palette (see references/gmail-bulk-operations.md).
 - **Token path on Windows**: `$HERMES_HOME` may differ from `~/.hermes`. Always resolve via `os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes"))`.
